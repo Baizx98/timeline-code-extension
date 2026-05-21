@@ -1,0 +1,209 @@
+{
+  "name": "timeline-code-extension",
+  "displayName": "AI Chat Timeline",
+  "description": "Local timeline navigation for AI chat transcripts in VS Code.",
+  "version": "0.0.2",
+  "publisher": "local-dev",
+  "private": true,
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onView:timelineNavigator.timeline",
+    "onCommand:timelineNavigator.refresh",
+    "onCommand:timelineNavigator.pickSession",
+    "onCommand:timelineNavigator.pickCodexSession",
+    "onCommand:timelineNavigator.selectSession",
+    "onCommand:timelineNavigator.setModeManual",
+    "onCommand:timelineNavigator.setModeLatest",
+    "onCommand:timelineNavigator.setModeCurrentBeta",
+    "onCommand:timelineNavigator.followLatestCodexSession",
+    "onCommand:timelineNavigator.openTranscript",
+    "onCommand:timelineNavigator.clearLocalIndex"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "timelineNavigator.refresh",
+        "title": "Refresh Timeline",
+        "category": "AI Timeline",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "timelineNavigator.pickSession",
+        "title": "Select Conversation",
+        "category": "AI Timeline",
+        "icon": "$(list-selection)"
+      },
+      {
+        "command": "timelineNavigator.setModeManual",
+        "title": "Mode: Manual Selection",
+        "category": "AI Timeline",
+        "icon": "$(pin)"
+      },
+      {
+        "command": "timelineNavigator.setModeLatest",
+        "title": "Mode: Follow Latest Conversation",
+        "category": "AI Timeline",
+        "icon": "$(history)"
+      },
+      {
+        "command": "timelineNavigator.setModeCurrentBeta",
+        "title": "Mode: Try Follow Current Window (Beta)",
+        "category": "AI Timeline",
+        "icon": "$(inspect)"
+      },
+      {
+        "command": "timelineNavigator.openTranscript",
+        "title": "Open Current Transcript",
+        "category": "AI Timeline",
+        "icon": "$(go-to-file)"
+      },
+      {
+        "command": "timelineNavigator.clearLocalIndex",
+        "title": "Clear Local Timeline Index",
+        "category": "AI Timeline",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "timelineNavigator.selectSession",
+        "title": "Select Conversation",
+        "category": "AI Timeline"
+      },
+      {
+        "command": "timelineNavigator.revealQuestion",
+        "title": "Reveal Question",
+        "category": "AI Timeline"
+      }
+    ],
+    "configuration": {
+      "title": "AI Chat Timeline",
+      "properties": {
+        "timelineNavigator.mode": {
+          "type": "string",
+          "enum": [
+            "manual",
+            "latest",
+            "currentBeta"
+          ],
+          "enumDescriptions": [
+            "Keep showing the conversation selected by the user.",
+            "Automatically switch to the most recently changed conversation.",
+            "Try to infer the active VS Code chat tab, falling back to the latest conversation."
+          ],
+          "default": "manual",
+          "description": "How the timeline chooses the active conversation."
+        },
+        "timelineNavigator.codex.sessionsDirectory": {
+          "type": "string",
+          "default": "~/.codex/sessions",
+          "description": "Directory that contains Codex JSONL session transcripts."
+        },
+        "timelineNavigator.codex.includeArchivedSessions": {
+          "type": "boolean",
+          "default": true,
+          "description": "Include Codex JSONL transcripts from the archived sessions directory."
+        },
+        "timelineNavigator.codex.archivedSessionsDirectory": {
+          "type": "string",
+          "default": "~/.codex/archived_sessions",
+          "description": "Directory that contains archived Codex JSONL transcripts."
+        },
+        "timelineNavigator.copilot.workspaceStorageDirectories": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "VS Code workspaceStorage directories to scan for Copilot Chat transcripts. Leave empty to use the default Code user data directory."
+        },
+        "timelineNavigator.questionPreviewLength": {
+          "type": "number",
+          "default": 10,
+          "minimum": 1,
+          "maximum": 40,
+          "description": "Number of characters shown after each Q label in the timeline."
+        }
+      }
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "timelineNavigator.refresh",
+          "when": "view == timelineNavigator.timeline",
+          "group": "navigation@1"
+        },
+        {
+          "command": "timelineNavigator.pickSession",
+          "when": "view == timelineNavigator.timeline",
+          "group": "navigation@2"
+        },
+        {
+          "command": "timelineNavigator.setModeManual",
+          "when": "view == timelineNavigator.timeline",
+          "group": "navigation@3"
+        },
+        {
+          "command": "timelineNavigator.setModeLatest",
+          "when": "view == timelineNavigator.timeline",
+          "group": "navigation@4"
+        },
+        {
+          "command": "timelineNavigator.setModeCurrentBeta",
+          "when": "view == timelineNavigator.timeline",
+          "group": "navigation@5"
+        },
+        {
+          "command": "timelineNavigator.openTranscript",
+          "when": "view == timelineNavigator.timeline",
+          "group": "navigation@6"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "timelineNavigator.selectSession",
+          "when": "view == timelineNavigator.timeline && viewItem == timelineSession",
+          "group": "inline@1"
+        },
+        {
+          "command": "timelineNavigator.revealQuestion",
+          "when": "view == timelineNavigator.timeline && viewItem == timelineQuestion",
+          "group": "inline@1"
+        }
+      ]
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "timelineNavigator",
+          "title": "AI Timeline",
+          "icon": "media/timeline.svg"
+        }
+      ]
+    },
+    "views": {
+      "timelineNavigator": [
+        {
+          "id": "timelineNavigator.timeline",
+          "name": "Timeline",
+          "contextualTitle": "AI Chat Timeline"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "check": "tsc --noEmit -p ./"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.0",
+    "@types/vscode": "^1.95.0",
+    "typescript": "^5.8.3"
+  }
+}
