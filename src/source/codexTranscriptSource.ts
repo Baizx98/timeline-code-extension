@@ -124,12 +124,31 @@ export class CodexTranscriptSource implements TimelineSource {
 
   private getTranscriptRoots(): string[] {
     const config = vscode.workspace.getConfiguration('timelineNavigator.codex');
-    const sessionsDirectory = expandHome(config.get<string>('sessionsDirectory', '~/.codex/sessions'));
     const includeArchived = config.get<boolean>('includeArchivedSessions', true);
-    const roots = [sessionsDirectory];
+    const roots = [
+      this.resolveCodexPath(config, 'sessionsDirectory', 'sessions'),
+    ];
     if (includeArchived) {
-      roots.push(expandHome(config.get<string>('archivedSessionsDirectory', '~/.codex/archived_sessions')));
+      roots.push(this.resolveCodexPath(config, 'archivedSessionsDirectory', 'archived_sessions'));
     }
-    return Array.from(new Set(roots.map((root) => path.resolve(root))));
+    return Array.from(new Set(roots));
+  }
+
+  private resolveCodexPath(
+    config: vscode.WorkspaceConfiguration,
+    settingName: 'sessionsDirectory' | 'archivedSessionsDirectory',
+    fallbackSegment: string
+  ): string {
+    const configuredValue = config.inspect<string>(settingName);
+    const explicitValue = configuredValue?.workspaceFolderValue
+      ?? configuredValue?.workspaceValue
+      ?? configuredValue?.globalValue;
+
+    if (explicitValue) {
+      return path.resolve(expandHome(explicitValue));
+    }
+
+    const codexHome = expandHome(process.env.CODEX_HOME?.trim() || '~/.codex');
+    return path.resolve(path.join(codexHome, fallbackSegment));
   }
 }

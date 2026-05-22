@@ -2,7 +2,7 @@
   "name": "timeline-code-extension",
   "displayName": "AI Chat Timeline",
   "description": "Local timeline navigation for AI chat transcripts in VS Code.",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "publisher": "local-dev",
   "private": true,
   "engines": {
@@ -101,7 +101,7 @@
         "timelineNavigator.codex.sessionsDirectory": {
           "type": "string",
           "default": "~/.codex/sessions",
-          "description": "Directory that contains Codex JSONL session transcripts."
+          "description": "Directory that contains Codex JSONL session transcripts. If not set explicitly, the extension uses CODEX_HOME first and falls back to ~/.codex."
         },
         "timelineNavigator.codex.includeArchivedSessions": {
           "type": "boolean",
@@ -111,7 +111,7 @@
         "timelineNavigator.codex.archivedSessionsDirectory": {
           "type": "string",
           "default": "~/.codex/archived_sessions",
-          "description": "Directory that contains archived Codex JSONL transcripts."
+          "description": "Directory that contains archived Codex JSONL transcripts. If not set explicitly, the extension uses CODEX_HOME first and falls back to ~/.codex."
         },
         "timelineNavigator.copilot.workspaceStorageDirectories": {
           "type": "array",
@@ -199,11 +199,13 @@
     "vscode:prepublish": "npm run compile",
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
-    "check": "tsc --noEmit -p ./"
+    "check": "tsc --noEmit -p ./",
+    "package": "vsce package"
   },
   "devDependencies": {
     "@types/node": "^20.19.0",
     "@types/vscode": "^1.95.0",
-    "typescript": "^5.8.3"
+    "typescript": "^5.8.3",
+    "vsce": "^2.15.0"
   }
 }

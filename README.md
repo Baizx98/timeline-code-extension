@@ -6,7 +6,7 @@ AI Chat Timeline is a local VS Code extension that builds a timeline of user que
 
 - Adds an **AI Timeline** activity bar container with a **Timeline** view.
 - Lists all detected local conversations from Codex and Copilot Chat.
-- Reads Codex transcripts from `~/.codex/sessions/**/*.jsonl` and, optionally, `~/.codex/archived_sessions/**/*.jsonl`.
+- Reads Codex transcripts from `${CODEX_HOME:-~/.codex}/sessions/**/*.jsonl` and, optionally, `${CODEX_HOME:-~/.codex}/archived_sessions/**/*.jsonl`.
 - Reads Copilot Chat transcripts from VS Code `workspaceStorage` folders, including `chatSessions` and `GitHub.copilot-chat/transcripts`.
 - Shows user questions as `Q1`, `Q2`, `Q3`, with the first 10 characters of each question.
 - Shows the complete question text in the hover tooltip.
@@ -51,6 +51,8 @@ You can drag the **AI Timeline** view into VS Code's Secondary Sidebar to place 
 - `timelineNavigator.codex.sessionsDirectory`
 - `timelineNavigator.codex.includeArchivedSessions`
 - `timelineNavigator.codex.archivedSessionsDirectory`
+
+If you do not set the Codex directory settings explicitly, the extension reads `CODEX_HOME` first and falls back to `~/.codex`.
 - `timelineNavigator.copilot.workspaceStorageDirectories`
 - `timelineNavigator.questionPreviewLength`
 
